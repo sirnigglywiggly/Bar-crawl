@@ -1,7 +1,7 @@
 // Birthday Quest · the route, edited live by the host and stored in Redis (bq:route).
 // Served only to the host (PARTY_ADMIN_KEY), or to everyone once the host taps REVEAL,
-// or automatically at quest start (Sat Nov 28 2026, 7:00 PM New York).
-const UNLOCK_AT = Date.UTC(2026, 10, 29, 0, 0); // = Nov 28 19:00 in New York (EST, UTC-5)
+// or automatically at quest start (Sat Nov 28 2026, 9:00 PM New York).
+const UNLOCK_AT = Date.UTC(2026, 10, 29, 2, 0); // = Nov 28 21:00 in New York (EST, UTC-5)
 const REVEAL_KEY = 'bq:reveal';
 const ROUTE_KEY = 'bq:route';
 const MAX_STOPS = 10;

@@ -108,7 +108,7 @@ html.locked,html.locked body{overflow:hidden}
   <div class="lockCard">
     <div class="tag">★ WORLD 1 · WEST VILLAGE ★</div>
     <h2>🔒 MAP LOCKED</h2>
-    <p class="lockTxt">THE ROUTE IS TOP SECRET.<br>THE MAYOR WILL REVEAL IT<br><b>BY 7 PM · SAT NOV 28</b></p>
+    <p class="lockTxt">THE ROUTE IS TOP SECRET.<br>THE MAYOR WILL REVEAL IT<br><b>BY 9 PM · SAT NOV 28</b></p>
     <p class="lockCount" id="lockCount">⏳ …</p>
     <p class="lockTxt small2">SPAWN POINT AND FINAL BOSS: TO BE ANNOUNCED.<br>MAKE SURE YOUR CHARACTER IS READY!</p>
     <div class="lockBtns"><a class="btn primary" href="index.html">◀ BACK TO THE INVITE</a><a class="btn" href="join.html" id="lockJoin">✎ MY CHARACTER</a></div>
@@ -117,7 +117,7 @@ html.locked,html.locked body{overflow:hidden}
 <script>
 /* ===== Map lock: opens Sat Nov 28 2026, 00:00 New York time (host link always opens it) ===== */
 {
-  const UNLOCK_NY = Date.UTC(2026, 10, 28, 19, 0); /* latest reveal: quest start, 7 PM NY. The mayor can reveal earlier. */
+  const UNLOCK_NY = Date.UTC(2026, 10, 28, 21, 0); /* latest reveal: quest start, 9 PM NY. The mayor can reveal earlier. */
   const nyNowAsUTC = () => { try { const p = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23' }).formatToParts(new Date()).forEach(x => p[x.type] = +x.value); return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second); } catch (e) { return Date.now(); } };
   const hostKey = (() => { const m = location.search.match(/[?&]host=([^&]+)/); if (m) { const k = decodeURIComponent(m[1]); try { localStorage.setItem('bq_admin', k); } catch (e) {} return k; } try { return localStorage.getItem('bq_admin') || ''; } catch (e) { return ''; } })();
   const lock = document.getElementById('lock');
@@ -191,7 +191,7 @@ html.locked,html.locked body{overflow:hidden}
 <header><span>BIRTHDAY QUEST <b id="hostBadge" class="hostb" hidden>🔑 HOST</b></span><a href="index.html">◀ INVITE</a></header>
 <div class="hud">
   <div><b>WORLD</b><span id="hW">1-1</span></div>
-  <div><b>TIME</b><span id="hT">7:00 PM</span></div>
+  <div><b>TIME</b><span id="hT">9:00 PM</span></div>
   <div><b>DRINKS</b><span id="hD">🍺×1</span></div>
 </div>
 <div id="live" class="live" hidden></div>

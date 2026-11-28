@@ -185,8 +185,8 @@ function eggTap(wx,wy){
   return false;
 }
 /* live tracker: where should the crew be right now? */
-function nyMinutes(){try{const p={};new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date()).forEach(x=>p[x.type]=+x.value);return(Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute)-Date.UTC(2026,10,28,19,0))/60000;}catch(e){return null;}}
-const SCHED=STOPS.map((s,i)=>{const m=String(s.t||'').match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i);if(!m)return i*45;let h=+m[1]%12;if(/PM/i.test(m[3]||''))h+=12;let mins=h*60+(+m[2])-19*60;if(mins<-120)mins+=1440;return mins;});
+function nyMinutes(){try{const p={};new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date()).forEach(x=>p[x.type]=+x.value);return(Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute)-Date.UTC(2026,10,28,21,0))/60000;}catch(e){return null;}}
+const SCHED=STOPS.map((s,i)=>{const m=String(s.t||'').match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i);if(!m)return i*45;let h=+m[1]%12;if(/PM/i.test(m[3]||''))h+=12;let mins=h*60+(+m[2])-21*60;if(mins<-120)mins+=1440;return mins;});
 function paintLive(){const el=document.getElementById('live');if(!el)return;const m=nyMinutes();if(m===null){el.hidden=true;return;}el.hidden=false;
   if(m<0){const dd=Math.floor(-m/1440),hh=Math.floor((-m%1440)/60),mm=Math.floor(-m%60);el.textContent='⏳ QUEST STARTS IN '+(dd?dd+'D ':'')+hh+'H '+mm+'M';}
   else if(m<540){let i=0;for(let k=0;k<SCHED.length;k++)if(m>=SCHED[k])i=k;el.textContent='● LIVE · YOU SHOULD BE AT: '+STOPS[i].n;el.classList.add('on');}
@@ -453,7 +453,7 @@ $('dGo').onclick=async()=>{if(!drinkType){$('dMsg').textContent='PICK WHAT KIND 
   $('dGo').disabled=false;};
 function paintReveal(){const b=$('pReveal'),msg=$('revealMsg');if(!b)return;const rv=!!(window.ROUTE&&window.ROUTE.revealed);
   b.textContent=rv?'🙈 HIDE SPAWN & BOSS AGAIN':'📣 REVEAL SPAWN & BOSS TO EVERYONE';msg.hidden=false;
-  msg.textContent=rv?'REVEALED: EVERYONE CAN SEE THE SPAWN POINT, THE BOSS AND THE MAP.':'HIDDEN: FRIENDS SEE "??? TO BE ANNOUNCED" UNTIL YOU REVEAL (OR 7 PM SAT, AUTOMATICALLY).';}
+  msg.textContent=rv?'REVEALED: EVERYONE CAN SEE THE SPAWN POINT, THE BOSS AND THE MAP.':'HIDDEN: FRIENDS SEE "??? TO BE ANNOUNCED" UNTIL YOU REVEAL (OR 9 PM SAT, AUTOMATICALLY).';}
 $('pReveal').onclick=async()=>{const b=$('pReveal'),want=!(window.ROUTE&&window.ROUTE.revealed);
   if(want&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='TAP AGAIN: REVEAL TO EVERYONE?';setTimeout(()=>{b.dataset.sure='';paintReveal();},3000);return;}
   b.dataset.sure='';b.textContent='…';

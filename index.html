@@ -6,7 +6,7 @@
 <title>Birthday Quest · You're Invited</title>
 <meta name="description" content="Birthday bar crawl · Sat Nov 28 · Williamsburg → Bushwick">
 <meta property="og:title" content="BIRTHDAY QUEST · World 1: West Village">
-<meta property="og:description" content="Sat Nov 28 · 7 PM · 6 bars, 1 drink each · Spawn point and final boss: to be announced">
+<meta property="og:description" content="Sat Nov 28 · 9 PM · West Village bar crawl, 1 drink at each bar · Spawn point and final boss: to be announced">
 <meta name="theme-color" content="#0b0820">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -56,7 +56,7 @@ body.party h1{animation:rb .5s steps(1) infinite}
     <div class="count" id="count"></div>
     <dl>
       <dt>DATE</dt><dd>SAT · NOV 28</dd>
-      <dt>START</dt><dd>7:00 PM</dd>
+      <dt>START</dt><dd>9:00 PM</dd>
       <dt>SPAWN</dt><dd id="spawnDD">??? TO BE ANNOUNCED</dd>
       <dt>MISSION</dt><dd>6 BARS · 1 DRINK EACH</dd>
       <dt>PARTY</dt><dd id="partyDD">LOADING…</dd>
@@ -88,7 +88,7 @@ document.getElementById('cal').addEventListener('click', () => {
   const ics = [
     "BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//BirthdayQuest//EN","BEGIN:VEVENT",
     "UID:birthday-quest-20261128@crawl","DTSTAMP:20261123T000000Z",
-    "DTSTART:20261129T000000Z","DTEND:20261129T090000Z",
+    "DTSTART:20261129T020000Z","DTEND:20261129T090000Z",
     "SUMMARY:Birthday Quest – Bar Crawl",
     "LOCATION:West Village\\, New York\\, NY (spawn point to be announced)",
     "DESCRIPTION:6 bars\\, 1 drink each. Spawn point and final boss revealed on quest day. Invite: " + mapUrl,
@@ -285,7 +285,7 @@ addEventListener('pointerdown',e=>{
   const cp=260,co=((x0%cp)+cp)%cp;for(let cx=-co;cx<VW+cp;cx+=cp){const x=cx+120;if(lx>x-2&&lx<x+15&&ly>G-34&&ly<G-15){sayAt('$4 HOT DOGS! BIRTHDAY DISCOUNT: NONE',x+6,G-36);blip([[440,.06],[660,.1]]);return;}}
   if(ly<G-70){bigBurst(1);blip([[392,.05],[784,.12]]);}
 });
-function paintCount(){const el=document.getElementById('count');try{const p={};new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date()).forEach(x=>p[x.type]=+x.value);const m=(Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute)-Date.UTC(2026,10,28,19,0))/60000;
+function paintCount(){const el=document.getElementById('count');try{const p={};new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date()).forEach(x=>p[x.type]=+x.value);const m=(Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute)-Date.UTC(2026,10,28,21,0))/60000;
   if(m<0){const dd=Math.floor(-m/1440),hh=Math.floor((-m%1440)/60),mm=Math.floor(-m%60);el.textContent='⏳ STARTS IN '+(dd?dd+'D ':'')+hh+'H '+mm+'M';}
   else if(m<540)el.textContent='● THE QUEST IS LIVE. OPEN THE MAP!';else el.textContent='★ QUEST COMPLETE. GG.';}catch(err){el.textContent='';}}
 paintCount();setInterval(paintCount,30000);
