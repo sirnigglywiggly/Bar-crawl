@@ -1,6 +1,6 @@
 /* Birthday Quest · world map game. The route itself comes from /api/route. */
 /* ================= THE ROUTE (edit here) ================= */
-const STOPS=window.ROUTE.stops;
+const STOPS=window.ROUTE.stops;const LAST=STOPS.length-1;
 {const cb=document.getElementById('cBoss');if(cb)cb.textContent=STOPS[STOPS.length-1].n;} /* served by /api/route only to the host, or to everyone on quest day */
 /* What the hero says when you tap him */
 const SAY_LINE="I AM NOT ZOHRAN MAMDANI";
@@ -8,7 +8,7 @@ const SAY_LINE="I AM NOT ZOHRAN MAMDANI";
 
 const gmaps=s=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(s.n+", "+s.a+", Brooklyn, NY");
 const q=s=>encodeURIComponent(s.n+", "+s.a+", Brooklyn, NY");
-document.getElementById('full').href="https://www.google.com/maps/dir/?api=1&travelmode=walking&origin="+q(STOPS[0])+"&destination="+q(STOPS[6])+"&waypoints="+STOPS.slice(1,6).map(q).join("%7C");
+document.getElementById('full').href="https://www.google.com/maps/dir/?api=1&travelmode=walking&origin="+q(STOPS[0])+"&destination="+q(STOPS[LAST])+(STOPS.length>2?"&waypoints="+STOPS.slice(1,LAST).map(q).join("%7C"):"");
 
 /* ---------- storage (best effort) ---------- */
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
@@ -59,9 +59,8 @@ function ptext(g,str,x,y,c){g.fillStyle=c;let cx=x;for(const ch of str){const gl
 
 /* ---------- world layout from real coordinates ---------- */
 const W=480,H=160;
-const lons=STOPS.map(s=>s.lon),lats=STOPS.map(s=>s.lat);
-const lonMin=Math.min(...lons),lonMax=Math.max(...lons),latMin=Math.min(...lats),latMax=Math.max(...lats);
-STOPS.forEach(s=>{s.x=Math.round(44+(s.lon-lonMin)/(lonMax-lonMin)*396);s.y=Math.round(36+(latMax-s.lat)/(latMax-latMin)*96);s.gy=s.y+8;s.ax=s.x+(s.boss?22:17);});
+const ZIG=[36,68,100,132,100,68];
+STOPS.forEach((s,i)=>{s.x=STOPS.length>1?Math.round(44+i*396/(STOPS.length-1)):240;s.y=ZIG[i%ZIG.length];s.gy=s.y+8;s.ax=s.x+(s.boss?22:17);});
 // path: L-shaped segments that never cut through a building
 const pts=[{x:STOPS[0].ax,y:STOPS[0].gy}];
 for(let i=1;i<STOPS.length;i++){const A=STOPS[i-1],B=STOPS[i];pts.push(B.gy<A.gy?{x:B.ax,y:A.gy}:{x:A.ax,y:B.gy});pts.push({x:B.ax,y:B.gy});}
@@ -76,6 +75,7 @@ const ROOFS=[],PARKS=[];
 function distToPath(x,y){let m=1e9;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];const cx=Math.max(Math.min(a.x,b.x),Math.min(Math.max(a.x,b.x),x)),cy=Math.max(Math.min(a.y,b.y),Math.min(Math.max(a.y,b.y),y));m=Math.min(m,Math.hypot(x-cx,y-cy));}return m;}
 function distToNodes(x,y){return Math.min(...STOPS.map(st=>Math.min(Math.hypot(st.x-x,st.y-8-y),Math.hypot(st.ax-x,st.gy-10-y))));}
 let COURT=null,FIELD=null;
+const SUBWAY=[...new Set([1,Math.floor(LAST/2),LAST].filter(i=>i>0&&i<=LAST))];
 (function buildBG(){
   const g=bg.getContext('2d'),r=rng(42);
   g.fillStyle='#262040';g.fillRect(0,0,W,H);
@@ -100,7 +100,7 @@ let COURT=null,FIELD=null;
     g.fillStyle='#3f8f4f';for(let yy=-3;yy<=3;yy++)for(let xx=-3;xx<=3;xx++)if(Math.abs(xx)+Math.abs(yy)<=3)g.fillRect(cx+xx,cy+yy-2,1,1);
     g.fillStyle='#fff';[[0,4],[6,-2],[0,-8],[-6,-2]].forEach(([a,b2])=>g.fillRect(cx+a,cy+b2,1,1));g.fillStyle='#b5835a';g.fillRect(cx,cy-3,1,1);}
   // subway entrances by the L stops (Lorimer, Montrose, Jefferson)
-  [2,3,6].forEach(i=>{const st=STOPS[i],x=st.x-17,y=st.y+4;g.fillStyle='#0d0b1a';g.fillRect(x-1,y-1,10,8);g.fillStyle='#2b2b38';g.fillRect(x,y,8,6);g.fillStyle='#6c6590';for(let k=1;k<6;k+=2)g.fillRect(x+1,y+k,6,1);g.fillStyle='#2f7a45';g.fillRect(x,y,1,6);g.fillRect(x+7,y,1,6);});
+  SUBWAY.forEach(i=>{const st=STOPS[i],x=st.x-17,y=st.y+4;g.fillStyle='#0d0b1a';g.fillRect(x-1,y-1,10,8);g.fillStyle='#2b2b38';g.fillRect(x,y,8,6);g.fillStyle='#6c6590';for(let k=1;k<6;k+=2)g.fillRect(x+1,y+k,6,1);g.fillStyle='#2f7a45';g.fillRect(x,y,1,6);g.fillRect(x+7,y,1,6);});
   // East River + bridge
   g.fillStyle='#16407a';g.fillRect(0,0,26,H);g.fillStyle='#0e2b55';g.fillRect(26,0,2,H);
   g.fillStyle='#7f8aa6';g.fillRect(0,58,38,4);g.fillStyle='#5b6582';g.fillRect(0,62,38,1);
@@ -167,9 +167,9 @@ function sparkle(x,y,c){for(let k=0;k<16;k++)parts.push({x,y,vx:(Math.random()-.
 function togglePartyMode(){party=!party;riderShades=party;document.body.classList.toggle('party',party);ensureAudio();beep(SFX.party);const rp=posAt(d);say(party?'PARTY MODE: ON':'PARTY MODE: OFF',rp.x,rp.y-31);if(party){for(let k=0;k<5;k++)burst(30+Math.random()*(W-60),10+Math.random()*40);found('party');}}
 function eggTap(wx,wy){
   const t=performance.now()/1000,near=(x,y,r)=>Math.hypot(x-wx,y-wy)<(r||7);ensureAudio();
-  for(const i of [2,3,6]){const st=STOPS[i],ex=st.x-13,ey=st.y+7;if(near(ex,ey,7)){
+  for(const i of SUBWAY){const st=STOPS[i],ex=st.x-13,ey=st.y+7;if(near(ex,ey,7)){
     found('express');
-    if(!moving&&cur<6){const nx=cur+1;beep([[523,.06],[784,.06],[1047,.06],[1568,.15]]);sparkle(ex,ey-4,'#3ddc84');d=nodeArc[nx];target=d;dest=nx;follow=true;if(typeof trail!=='undefined'){trail.length=0;snapFollowers=true;}arrive(nx);const np=posAt(d);say('EXPRESS TRAIN! SKIPPED THE WALK',np.x,np.y-31);}
+    if(!moving&&cur<LAST){const nx=cur+1;beep([[523,.06],[784,.06],[1047,.06],[1568,.15]]);sparkle(ex,ey-4,'#3ddc84');d=nodeArc[nx];target=d;dest=nx;follow=true;if(typeof trail!=='undefined'){trail.length=0;snapFollowers=true;}arrive(nx);const np=posAt(d);say('EXPRESS TRAIN! SKIPPED THE WALK',np.x,np.y-31);}
     else say('STAND CLEAR OF THE CLOSING DOORS',ex,ey-6);return true;}}
   for(const c of TAXI){let cx,cy;if(c.h){cx=taxiX(c,t)+4;cy=c.y+2;if(cx<34)continue;}else{cy=((c.y+t*c.v)%(H+20)+H+20)%(H+20)-10+4;cx=c.x+2;}
     if(near(cx,cy,6)){beep(SFX.honk);say("HEY! I'M WALKIN' HERE!",cx,cy-5);found('taxi');return true;}}
@@ -186,7 +186,7 @@ function eggTap(wx,wy){
 }
 /* live tracker: where should the crew be right now? */
 function nyMinutes(){try{const p={};new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date()).forEach(x=>p[x.type]=+x.value);return(Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute)-Date.UTC(2026,10,28,19,0))/60000;}catch(e){return null;}}
-const SCHED=[0,45,90,150,210,255,300];
+const SCHED=STOPS.map((s,i)=>{const m=String(s.t||'').match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i);if(!m)return i*45;let h=+m[1]%12;if(/PM/i.test(m[3]||''))h+=12;let mins=h*60+(+m[2])-19*60;if(mins<-120)mins+=1440;return mins;});
 function paintLive(){const el=document.getElementById('live');if(!el)return;const m=nyMinutes();if(m===null){el.hidden=true;return;}el.hidden=false;
   if(m<0){const dd=Math.floor(-m/1440),hh=Math.floor((-m%1440)/60),mm=Math.floor(-m%60);el.textContent='⏳ QUEST STARTS IN '+(dd?dd+'D ':'')+hh+'H '+mm+'M';}
   else if(m<540){let i=0;for(let k=0;k<SCHED.length;k++)if(m>=SCHED[k])i=k;el.textContent='● LIVE · YOU SHOULD BE AT: '+STOPS[i].n;el.classList.add('on');}
@@ -194,8 +194,8 @@ function paintLive(){const el=document.getElementById('live');if(!el)return;cons
 console.log('%c BIRTHDAY QUEST ','font:bold 18px monospace;color:#000;background:#ffe14d;padding:4px','\nYou found the console. Try the classic cheat code on the map: up up down down left right left right B A');
 
 /* ---------- state ---------- */
-let cur=Math.max(0,Math.min(6,store.get('bq_cur',0)));
-let maxR=Math.max(cur,Math.min(6,store.get('bq_max',0)));
+let cur=Math.max(0,Math.min(LAST,store.get('bq_cur',0)));
+let maxR=Math.max(cur,Math.min(LAST,store.get('bq_max',0)));
 let d=nodeArc[cur],target=d,dest=cur,moving=false,facing=1,ph=0;
 let camX=0,follow=true,viewW=W,s=3,offX=0,dpr=1;
 const parts=[];let bubbleUntil=0,bubble=null;
@@ -262,7 +262,7 @@ function render(t){
   drawProps(f,t);fireworks(t);
   if(party){for(let i=1;i<pts.length;i++){const a=pts[i-1],b2=pts[i],len=Math.abs(b2.x-a.x)+Math.abs(b2.y-a.y);for(let q=0;q<=len;q+=4){const fr=len?q/len:0;f.fillStyle='hsl('+Math.floor((cum[i-1]+q)*3+t*300)%360+',100%,60%)';f.fillRect(Math.round(a.x+(b2.x-a.x)*fr),Math.round(a.y+(b2.y-a.y)*fr),2,2);}}}
   STOPS.forEach((st,i)=>st.boss?drawCastle(f,i,t):drawBar(f,i,t));
-  if(!moving&&cur<6){const n=STOPS[cur+1],top=n.boss?n.y-22-14:n.y-16-10,ax=(n.boss?n.x-12:n.x-8),ay=top-9+(Math.floor(t*4)%2);
+  if(!moving&&cur<LAST){const n=STOPS[cur+1],top=n.boss?n.y-22-14:n.y-16-10,ax=(n.boss?n.x-12:n.x-8),ay=top-9+(Math.floor(t*4)%2);
     f.fillStyle='#000';f.fillRect(ax-1,ay-1,7,5);f.fillStyle='#ffe14d';f.fillRect(ax,ay,5,1);f.fillRect(ax+1,ay+1,3,1);f.fillRect(ax+2,ay+2,1,1);}
   if(typeof drawFollowers==='function')drawFollowers(f);
   const rp=posAt(d);
@@ -294,7 +294,7 @@ function update(dt){
   if(follow){const tx=clampCam(posAt(d).x-viewW/2);camX+=(tx-camX)*Math.min(1,dt*5);}
 }
 function goTo(i){
-  i=Math.max(0,Math.min(6,i));ensureAudio();follow=true;
+  i=Math.max(0,Math.min(LAST,i));ensureAudio();follow=true;
   if(i===cur&&!moving){show(i);return;}
   dest=i;target=nodeArc[i];moving=true;beep(SFX.go);
   document.getElementById('dTag').textContent='▶ RIDING TO STAGE 1-'+(i+1)+'…';
@@ -312,25 +312,25 @@ function arrive(i){
 const $=id=>document.getElementById(id);
 function show(i){
   const st=STOPS[i];
-  $('dTag').textContent=st.boss?'★ FINAL STAGE · 7/7 ★':'STAGE 1-'+(i+1)+' · '+(i+1)+'/7';
+  $('dTag').textContent=st.boss?'★ FINAL STAGE · '+(LAST+1)+'/'+(LAST+1)+' ★':'STAGE 1-'+(i+1)+' · '+(i+1)+'/'+(LAST+1);
   $('dName').textContent=st.n;$('dTime').textContent=st.t;$('dAddr').textContent=st.a.toUpperCase();
   $('dNote').textContent=st.note.toUpperCase();$('dLeg').textContent=st.leg;
   $('dir').href=gmaps(st);$('prev').disabled=i===0;
-  $('next').disabled=false;$('next').textContent=i===6?'★ CLEAR ★':'NEXT ▶';$('next').title=i===6?'Reset the game and start over':'';
-  if(window.BQMusic&&!window.MAP_LOCKED)BQMusic.play(i>=5?'boss':'shuffle');
+  $('next').disabled=false;$('next').textContent=i===LAST?'★ CLEAR ★':'NEXT ▶';$('next').title=i===LAST?'Reset the game and start over':'';
+  if(window.BQMusic&&!window.MAP_LOCKED)BQMusic.play(i>=LAST-1&&LAST>1?'boss':'shuffle');
   if(typeof paintDrinkUI==='function'){$('drinkBox').hidden=true;paintDrinkUI();}
-  $('hW').textContent='1-'+(i+1);$('hT').textContent=st.t;$('hD').textContent='🍺×'+Math.min(maxR+1,6);
+  $('hW').textContent='1-'+(i+1);$('hT').textContent=st.t;$('hD').textContent='🍺×'+Math.min(maxR+1,Math.max(1,LAST));
   renderList();
 }
 function renderList(){
   const ol=$('list');ol.innerHTML='';
   STOPS.forEach((st,i)=>{const li=document.createElement('li'),b=document.createElement('button');
     b.type='button';b.className='row'+(i===cur?' cur':'');
-    b.innerHTML='<span class="num" style="background:'+(i<=maxR?'#ffe14d':st.col)+'">'+(i+1)+'</span><span>'+(st.boss?'👑 ':'')+st.n+(i<=maxR?' ✓':'')+'</span><span class="t">'+st.t+'</span>';
+    {const n1=document.createElement('span'),n2=document.createElement('span'),n3=document.createElement('span');n1.className='num';n1.style.background=i<=maxR?'#ffe14d':st.col;n1.textContent=i+1;n2.textContent=(st.boss?'👑 ':'')+st.n+(i<=maxR?' ✓':'');n3.className='t';n3.textContent=st.t;b.append(n1,n2,n3);}
     b.onclick=()=>{goTo(i);stage.scrollIntoView({behavior:'smooth',block:'center'});};li.appendChild(b);ol.appendChild(li);});
 }
 $('prev').onclick=()=>goTo((moving?dest:cur)-1);
-$('next').onclick=()=>{if(!moving&&cur===6){resetGame(true);return;}goTo((moving?dest:cur)+1);};
+$('next').onclick=()=>{if(!moving&&cur===LAST){resetGame(true);return;}goTo((moving?dest:cur)+1);};
 function resetGame(fx){if(typeof trail!=='undefined'){trail.length=0;snapFollowers=true;}store.set('bq_clear',false);$('clear').hidden=true;maxR=0;store.set('bq_max',0);d=nodeArc[0];target=d;dest=0;moving=false;cur=0;store.set('bq_cur',0);follow=true;show(0);
   if(fx){const rp=posAt(d);ensureAudio();beep([[1568,.06],[1047,.06],[784,.06],[523,.06],[784,.06],[1047,.2]]);sparkle(rp.x,rp.y-15,'#ffe14d');sparkle(rp.x,rp.y-15,'#ff4fa3');say('NEW GAME! PRESS NEXT TO START',rp.x,rp.y-31);stage.scrollIntoView({behavior:'smooth',block:'center'});}}
 $('reset').onclick=()=>resetGame(true);

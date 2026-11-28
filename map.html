@@ -91,6 +91,12 @@ html.locked,html.locked body{overflow:hidden}
 .dTypes button{font-family:inherit;font-size:8px;min-height:48px;background:#1a1530;color:#fff;border:2px solid #4a3f7a;cursor:pointer}
 .dTypes button.on{background:#ffe14d;color:#000;border-color:#000;box-shadow:3px 3px 0 #ff4fa3}
 .dLog{list-style:none;padding:0;margin:4px 0 0;font-size:8px;line-height:2;color:#cfc8ff}
+.planning{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(11,10,24,.86);z-index:3;padding:20px}
+.planning[hidden]{display:none}.planning div{font-size:34px}.planning p{font-size:10px;line-height:2;margin:8px 0}
+.reList{list-style:none;padding:0;margin:8px 0;font-size:8px;line-height:1.7}
+.reList li{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;border-bottom:2px dashed #2b2550;padding:8px 0}
+.reList .ctl{display:flex;gap:6px}.reList .ctl button{font-family:inherit;font-size:10px;width:36px;height:36px;background:#1a1530;color:#fff;border:2px solid #fff;cursor:pointer}
+.reForm{display:grid;gap:8px}.reForm input{font-family:inherit;font-size:16px;padding:10px;background:#111;color:#fff;border:2px solid #fff;width:100%;text-transform:uppercase}
 .foot{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
 .foot a,.foot button{font-family:inherit;font-size:8px;color:#fff;background:transparent;border:2px solid #fff;padding:10px;text-decoration:none;cursor:pointer}
 </style>
@@ -189,9 +195,23 @@ html.locked,html.locked body{overflow:hidden}
   <div><b>DRINKS</b><span id="hD">🍺×1</span></div>
 </div>
 <div id="live" class="live" hidden></div>
-<div id="stage"><canvas id="cv"></canvas><div class="dtoast" id="drinkToast" hidden></div><div class="hint">TAP A FLAG OR HIT NEXT · TAP THE RIDER · DRAG TO LOOK</div></div>
+<div id="stage"><canvas id="cv"></canvas><div class="planning" id="planning" hidden><div>🎩</div><p>THE MAYOR IS PLANNING<br>THE ROUTE…</p><p class="small">CHECK BACK SOON. THE MAP UPDATES BY ITSELF.</p></div><div class="dtoast" id="drinkToast" hidden></div><div class="hint">TAP A FLAG OR HIT NEXT · TAP THE RIDER · DRAG TO LOOK</div></div>
 
 <div class="wrap">
+  <section class="box" id="routeEditor" hidden>
+    <h3>🗺️ ROUTE EDITOR · HOST ONLY</h3>
+    <p class="small">ADD BARS IN ORDER. THE LAST BAR IS THE FINAL BOSS. FRIENDS' MAPS UPDATE WITHIN ~20 SECONDS (ONCE REVEALED).</p>
+    <ol class="reList" id="reList"></ol>
+    <div class="reForm">
+      <input id="reName" maxlength="24" placeholder="BAR NAME *" autocomplete="off">
+      <input id="reAddr" maxlength="40" placeholder="ADDRESS (E.G. 123 BEDFORD AVE)" autocomplete="off">
+      <input id="reTime" maxlength="10" placeholder="TIME (E.G. 8:30 PM)" autocomplete="off">
+      <input id="reNote" maxlength="120" placeholder="TIP / NOTE (OPTIONAL)" autocomplete="off">
+      <input id="reSay" maxlength="60" placeholder="WHAT THE MAYOR SAYS (OPTIONAL)" autocomplete="off">
+      <div class="prow"><button class="btn primary" id="reAdd" type="button">➕ ADD BAR</button><button class="btn" id="reClear" type="button">🧹 CLEAR ALL BARS</button></div>
+      <p class="small" id="reMsg"></p>
+    </div>
+  </section>
   <section class="box" aria-live="polite">
     <div class="tag" id="dTag">STAGE 1-1</div>
     <h2 id="dName"></h2>
@@ -271,8 +291,35 @@ html.locked,html.locked body{overflow:hidden}
   }
   window.ROUTE = data;
   if (data.host) window.unlockForHost(); else if (data.open && window.MAP_LOCKED) { window.MAP_LOCKED = false; document.getElementById('lock').hidden = true; document.documentElement.classList.remove('locked'); }
-  const s = document.createElement('script'); s.src = 'game.js'; document.body.appendChild(s);
+  if (data.host) setupRouteEditor(key, data.stops || []);
+  if (!data.stops || !data.stops.length) { document.getElementById('planning').hidden = false; document.querySelector('.wrap > section.box:not(#routeEditor)').hidden = true; }
+  else { const s = document.createElement('script'); s.src = 'game.js'; document.body.appendChild(s); }
+  /* live updates: when the host changes the route, everyone's map rebuilds */
+  const sig = JSON.stringify(data.stops || []);
+  setInterval(async () => {
+    const ed = document.getElementById('routeEditor'); if (ed && !ed.hidden && [...ed.querySelectorAll('input')].some(i => i.value || document.activeElement === i)) return;
+    try { const r = await fetch('/api/route' + (key ? '?host=' + encodeURIComponent(key) : ''), { cache: 'no-store' }); if (!r.ok) return; const d = await r.json();
+      if (JSON.stringify(d.stops || []) !== sig) location.reload(); } catch (e) {}
+  }, 20000);
 })();
+function setupRouteEditor(key, stops) {
+  const $ = (id) => document.getElementById(id), ed = $('routeEditor'); ed.hidden = false;
+  const post = async (body) => { const r = await fetch('/api/route', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ admin: key }, body)) });
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'error'); return j; };
+  const list = $('reList'); list.textContent = '';
+  if (!stops.length) { const li = document.createElement('li'); li.textContent = 'NO BARS YET. ADD THE FIRST ONE (THE SPAWN POINT)!'; list.appendChild(li); }
+  stops.forEach((s, i) => { const li = document.createElement('li'), txt = document.createElement('span'), ctl = document.createElement('span'); ctl.className = 'ctl';
+    txt.textContent = (i + 1) + '. ' + (s.boss ? '👑 ' : i === 0 ? '🚩 ' : '') + s.n + (s.t ? ' · ' + s.t : '') + (s.a ? ' · ' + s.a.toUpperCase() : '');
+    [['▲', () => post({ action: 'move', index: i, dir: -1 })], ['▼', () => post({ action: 'move', index: i, dir: 1 })], ['✕', () => post({ action: 'remove', index: i })]].forEach(([lab, fn]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = lab; b.onclick = async () => { b.disabled = true; try { await fn(); location.reload(); } catch (e) { $('reMsg').textContent = 'FAILED: ' + e.message.toUpperCase(); b.disabled = false; } }; ctl.appendChild(b); });
+    li.append(txt, ctl); list.appendChild(li); });
+  $('reAdd').onclick = async () => { const n = $('reName').value.trim(); if (!n) { $('reMsg').textContent = 'TYPE THE BAR NAME FIRST.'; return; }
+    $('reAdd').disabled = true; $('reMsg').textContent = 'ADDING…';
+    try { await post({ action: 'add', stop: { n, a: $('reAddr').value, t: $('reTime').value, note: $('reNote').value, say: $('reSay').value } }); ['reName', 'reAddr', 'reTime', 'reNote', 'reSay'].forEach((id) => $(id).value = ''); location.reload(); }
+    catch (e) { $('reMsg').textContent = e.message === 'too-many-bars' ? 'MAX 10 BARS.' : 'FAILED: ' + e.message.toUpperCase(); $('reAdd').disabled = false; } };
+  $('reClear').onclick = async () => { const b = $('reClear'); if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'TAP AGAIN TO CLEAR EVERYTHING'; setTimeout(() => { b.dataset.sure = ''; b.textContent = '🧹 CLEAR ALL BARS'; }, 3000); return; }
+    try { await post({ action: 'clear' }); location.reload(); } catch (e) { $('reMsg').textContent = 'FAILED: ' + e.message.toUpperCase(); } };
+}
 </script>
 </body>
 </html>

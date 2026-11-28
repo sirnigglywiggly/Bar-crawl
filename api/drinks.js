@@ -40,7 +40,7 @@ module.exports = async (req, res) => {
       const stop = body.stop | 0;
       const type = TYPES.includes(body.type) ? body.type : null;
       const label = String(body.label || '').toUpperCase().replace(/[^\p{L}\p{N} &'.!-]/gu, '').trim().slice(0, 20);
-      if (!pid || !type || stop < 0 || stop > 6) return res.status(400).json({ error: 'bad-drink' });
+      if (!pid || !type || stop < 0 || stop > 19) return res.status(400).json({ error: 'bad-drink' });
 
       const adminKey = process.env.PARTY_ADMIN_KEY;
       const isHost = !!adminKey && body.admin === adminKey;
