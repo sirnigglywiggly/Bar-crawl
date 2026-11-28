@@ -276,10 +276,10 @@ function render(t){
   if(viewW>=W){offX=Math.round((cv.width-W*s)/2);ctx.drawImage(fb,0,0,W,H,offX,0,W*s,H*s);}
   else{offX=0;ctx.drawImage(fb,camX,0,viewW,H,0,0,cv.width,cv.height);}
   ctx.font=Math.round(7*dpr)+'px "Press Start 2P", monospace';ctx.textBaseline='top';
-  [["WILLIAMSBURG",72,4],["BUSHWICK",300,4]].forEach(([txt,wx,wy])=>{const sx=(wx-(viewW>=W?0:camX))*s+offX,sy=wy*s;const tw=ctx.measureText(txt).width;ctx.fillStyle='rgba(0,0,0,.75)';ctx.fillRect(sx-4*dpr,sy-3*dpr,tw+8*dpr,13*dpr);ctx.fillStyle='#ffe14d';ctx.fillText(txt,sx,sy);});
+  [["WEST VILLAGE",190,4]].forEach(([txt,wx,wy])=>{const sx=(wx-(viewW>=W?0:camX))*s+offX,sy=wy*s;const tw=ctx.measureText(txt).width;ctx.fillStyle='rgba(0,0,0,.75)';ctx.fillRect(sx-4*dpr,sy-3*dpr,tw+8*dpr,13*dpr);ctx.fillStyle='#ffe14d';ctx.fillText(txt,sx,sy);});
   if(typeof drawNames==='function')drawNames();
   if(bubble&&performance.now()<bubbleUntil){drawBubble(ctx,bubble.txt,(bubble.wx-(viewW>=W?0:camX))*s+offX,bubble.wy*s,dpr);}
-  ctx.save();const rx=(13-(viewW>=W?0:camX))*s+offX;ctx.translate(rx,H*s*0.62);ctx.rotate(-Math.PI/2);ctx.fillStyle='rgba(200,220,255,.75)';ctx.fillText('EAST RIVER',0,-3*dpr);ctx.restore();
+  ctx.save();const rx=(13-(viewW>=W?0:camX))*s+offX;ctx.translate(rx,H*s*0.62);ctx.rotate(-Math.PI/2);ctx.fillStyle='rgba(200,220,255,.75)';ctx.fillText('HUDSON RIVER',0,-3*dpr);ctx.restore();
 }
 
 /* ---------- logic ---------- */

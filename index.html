@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Birthday Quest · You're Invited</title>
 <meta name="description" content="Birthday bar crawl · Sat Nov 28 · Williamsburg → Bushwick">
-<meta property="og:title" content="BIRTHDAY QUEST · World 1: Brooklyn">
+<meta property="og:title" content="BIRTHDAY QUEST · World 1: West Village">
 <meta property="og:description" content="Sat Nov 28 · 7 PM · 6 bars, 1 drink each · Spawn point and final boss: to be announced">
 <meta name="theme-color" content="#0b0820">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -52,7 +52,7 @@ body.party h1{animation:rb .5s steps(1) infinite}
     <div class="welcome" id="welcome" hidden></div>
     <div class="inv">YOU'RE INVITED TO</div>
     <h1 id="title">BIRTHDAY<br>QUEST</h1>
-    <div class="world">WORLD 1 · BROOKLYN, NYC</div>
+    <div class="world">WORLD 1 · WEST VILLAGE, NYC</div>
     <div class="count" id="count"></div>
     <dl>
       <dt>DATE</dt><dd>SAT · NOV 28</dd>
@@ -90,7 +90,7 @@ document.getElementById('cal').addEventListener('click', () => {
     "UID:birthday-quest-20261128@crawl","DTSTAMP:20261123T000000Z",
     "DTSTART:20261129T000000Z","DTEND:20261129T090000Z",
     "SUMMARY:Birthday Quest – Bar Crawl",
-    "LOCATION:Brooklyn\\, NY (spawn point to be announced)",
+    "LOCATION:West Village\\, New York\\, NY (spawn point to be announced)",
     "DESCRIPTION:6 bars\\, 1 drink each. Spawn point and final boss revealed on quest day. Invite: " + mapUrl,
     "END:VEVENT","END:VCALENDAR"].join("\r\n");
   const url = URL.createObjectURL(new Blob([ics], {type: 'text/calendar'}));
