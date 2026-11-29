@@ -133,7 +133,7 @@ html.locked,html.locked body{overflow:hidden}
   if (window.MAP_LOCKED) {
     lock.hidden = false; document.documentElement.classList.add('locked');
     try { const own = JSON.parse(localStorage.getItem('bq_me') || '{}'), ids = Object.keys(own); if (ids.length) document.getElementById('lockJoin').href = 'join.html?id=' + encodeURIComponent(ids[ids.length - 1]); } catch (e) {}
-    const paintCount = () => { if (window.HOST_WRONG) return; const ms = UNLOCK_NY - nyNowAsUTC(); if (ms <= 0) { location.reload(); return; }
+    const paintCount = () => { if (window.HOST_WRONG) return; const ms = UNLOCK_NY - nyNowAsUTC(); if (ms <= 0) { if (!window._opening) { window._opening = true; document.getElementById('lockCount').textContent = '🔓 OPENING THE MAP…'; setTimeout(() => { if (window.MAP_LOCKED) location.reload(); }, 15000); } return; }
       const t = Math.floor(ms / 1000), d = Math.floor(t / 86400), h = Math.floor(t % 86400 / 3600), mi = Math.floor(t % 3600 / 60), se = t % 60;
       document.getElementById('lockCount').textContent = '⏳ ' + (d ? d + 'D ' : '') + String(h).padStart(2, '0') + 'H ' + String(mi).padStart(2, '0') + 'M ' + String(se).padStart(2, '0') + 'S'; };
     paintCount(); setInterval(paintCount, 1000);
